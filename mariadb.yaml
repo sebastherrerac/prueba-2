@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mariadb-db
+  labels:
+    app: mariadb-db
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mariadb-db
+  template:
+    metadata:
+      labels:
+        app: mariadb-db
+    spec:
+      containers:
+      - name: mariadb-db
+        image: mariadb:10.11
+        ports:
+        - containerPort: 3306
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          value: ""
+        - name: MYSQL_ALLOW_EMPTY_PASSWORD
+          value: "yes"
+        - name: MYSQL_DATABASE
+          value: "db_icomers"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mariadb-db
+spec:
+  selector:
+    app: mariadb-db
+  ports:
+    - protocol: TCP
+      port: 3306
+      targetPort: 3306

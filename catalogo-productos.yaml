@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ms-catalogo-productos
+  labels:
+    app: ms-catalogo-productos
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ms-catalogo-productos
+  template:
+    metadata:
+      labels:
+        app: ms-catalogo-productos
+    spec:
+      containers:
+      - name: ms-catalogo-productos
+        # Aquí usamos el nombre de la imagen de tu proyecto
+        image: ms-catalogo-productos:latest 
+        imagePullPolicy: IfNotPresent # Para que use la imagen local
+        ports:
+        - containerPort: 8080 # Puerto por defecto de Spring Boot
+        env:
+        - name: SPRING_PROFILES_ACTIVE
+          value: "dev"
+        - name: EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE
+          value: "http://eureka-server:8761/eureka/"
+        - name: DATABASE_HOST
+          value: "mariadb-db"
+        - name: GATEWAY_URL
+          value: "http://localhost:8080"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ms-catalogo-productos
+spec:
+  selector:
+    app: ms-catalogo-productos
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
